@@ -1,0 +1,18 @@
+{% load static %}
+<!DOCTYPE html>
+
+<head>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+</head>
+<title>Edit Book</title>
+
+<body>
+    <a class="btn btn-outline-secondary" href="{% url 'book_list' %}">Book Lists</a>
+    <h4>Edit Book</h4>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}{{ form.as_p }}
+        <button type="submit" class="btn btn-primary" name="edit_book">Save Edit Book</button>
+    </form>
+</body>
+
+</html>

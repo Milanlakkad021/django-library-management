@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+</head>
+<title>Borrow Records</title>
+
+<body>
+    <a class="btn btn-outline-secondary" href="{% url 'book_list' %}">Book Lists</a>
+    <h4>Borrow Book List</h4>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <td>Title</td>
+                <td>Author</td>
+                <td>Published date</td>
+                <td>ISBN</td>
+                <td><a href="?sort=member">Member</a></td>
+                <td>Borrow Date</td>
+                <td>Return Date</td>
+            </tr>
+        </thead>
+        <tbody>{% for record in records %}
+            <tr>
+                <td>{{ record.book }}</td>
+                <td>{{ record.book.author }}</td>
+                <td>{{ record.book.published_date }}</td>
+                <td>{{ record.book.isbn }}</td>
+                <td>{{ record.member.name }}</td>
+                <td>{{ record.borrowdate}}</td>
+                <td>{{ record.returndate }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+
+</html>
