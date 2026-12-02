@@ -8,7 +8,6 @@ urlpatterns = [
     path('borrow_list/', views.borrow_list, name="borrow_list"),
     path('addbook/', views.BookCreateView.as_view(), name="add_book"),
     path('api/books/', views.BookListAPI.as_view()),
-    path('api/token/', obtain_auth_token),
     path('api/books/<int:pk>/', views.BookDetailAPI.as_view()),
     path('registration/signup', views.signup, name="signup"),
     path('accounts/', include('django.contrib.auth.urls')),

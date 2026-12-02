@@ -35,6 +35,7 @@ def book_list_api(request):
 class BookDetailAPI(generics.RetrieveUpdateDestroyAPIView):
     queryset = Book.objects.all()
     serializer_class = BookSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]
 
 @api_view(["GET", "PUT", "DELETE"])
 def book_detail_api(request, pk):

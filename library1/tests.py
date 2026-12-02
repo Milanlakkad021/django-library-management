@@ -17,7 +17,7 @@ class BookModelTest(TestCase):
             published_date="2027-10-23",
             isbn="9990000000008"
         )
-        self.assertEqual(book.title, "Wrong Title")
+        self.assertEqual(book.title, "Toking")
         self.assertEqual(str(book), "Toking")
 
     def test_duplicate_isbn_rejected(self):
