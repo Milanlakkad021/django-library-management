@@ -1,40 +1,139 @@
-{% load static %}
-<!DOCTYPE html>
-<html>
 
-<head>
-    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
-</head>
-<title>Borrow Records</title>
+{% extends 'base.html' %}
 
-<body>
-    <a class="btn btn-outline-secondary" href="{% url 'book_list' %}">Book Lists</a>
-    <h4>Borrow Book List</h4>
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <td>Title</td>
-                <td>Author</td>
-                <td>Published date</td>
-                <td>ISBN</td>
-                <td><a href="?sort=member">Member</a></td>
-                <td>Borrow Date</td>
-                <td>Return Date</td>
-            </tr>
-        </thead>
-        <tbody>{% for record in records %}
-            <tr>
-                <td>{{ record.book }}</td>
-                <td>{{ record.book.author }}</td>
-                <td>{{ record.book.published_date }}</td>
-                <td>{{ record.book.isbn }}</td>
-                <td>{{ record.member.name }}</td>
-                <td>{{ record.borrowdate}}</td>
-                <td>{{ record.returndate }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</body>
+{% block title %}Borrow Records{% endblock %}
 
-</html>
+{% block content %}
+
+<div class="mb-4">
+
+    <h2 class="fw-bold page-title">Borrow Records</h2>
+
+    <p class="text-muted">
+        Track borrowed books, members and return records.
+    </p>
+
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <p class="text-muted mb-1">Total Borrow Records</p>
+        <h2 class="fw-bold text-primary mb-0">
+            {{ records|length }}
+        </h2>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-header bg-white py-3">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+            <h5 class="fw-bold mb-0">Borrow History</h5>
+
+            <div class="d-flex" style="gap: 20px;">
+
+                <a href="{% url 'borrow_list' %}"
+                   class="btn btn-outline-primary btn-sm">
+                    Latest Records
+                </a>
+
+                <a href="?sort=member"
+                   class="btn btn-outline-secondary btn-sm">
+                    Sort by Member
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Book Title</th>
+                    <th>Author</th>
+                    <th>Published Date</th>
+                    <th>ISBN</th>
+                    <th>Member</th>
+                    <th>Borrow Date</th>
+                    <th>Return Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in records %}
+
+                <tr>
+
+                    <td>
+                        <a class="fw-semibold text-decoration-none"
+                           href="{% url 'book_details' record.book.pk %}">
+                            {{ record.book.title }}
+                        </a>
+                    </td>
+
+                    <td>{{ record.book.author }}</td>
+
+                    <td>
+                        {{ record.book.published_date|date:"d M Y" }}
+                    </td>
+
+                    <td>{{ record.book.isbn }}</td>
+
+                    <td class="fw-semibold">
+                        {{ record.member.name }}
+                    </td>
+
+                    <td>
+                        {{ record.borrowdate|date:"d M Y" }}
+                    </td>
+
+                    <td>
+                        {% if record.returndate %}
+                            {{ record.returndate|date:"d M Y" }}
+                        {% else %}
+                            <span class="text-muted">Not returned</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if record.returndate %}
+                            <span class="badge bg-success">
+                                Returned
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">
+                                Borrowed
+                            </span>
+                        {% endif %}
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-5">
+                        No borrow records available.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,46 +1,283 @@
-{% load static %}
-<html>
+{% extends 'base.html' %}
 
-<head>
-    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
-</head>
-<title>Book Lists</title>
-<body>
-    {% if user.is_authenticated %}
-    <form method="post" action="{% url 'logout' %}">
-        {% csrf_token %}
-        <button class="btn btn-outline-secondary" type="submit">Logout</button>
-    </form>
-    {% else %}
-    <a class="btn btn-outline-secondary" href="{% url 'login' %}">Login</a>
+{% block title %}Book Collection{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+    <div>
+        <h2 class="fw-bold page-title">Book Collection</h2>
+        <p class="text-muted mb-0">
+            Browse and manage your library books.
+        </p>
+    </div>
+
+    {% if perms.library1.add_book %}
+
+    <a class="btn btn-primary px-4" href="{% url 'add_book' %}">
+        + Add Book
+    </a>
+
     {% endif %}
-    <a class="btn btn-outline-secondary" href="{% url 'add_book' %}">Add Book</a>
-    <a class="btn btn-outline-secondary" href="{% url 'borrow_list' %}">Borrow Records</a>
-    <h4>Book Lists</h4>
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>Title</th>
-                <th>Author</th>
-                <th>Cover</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for book in books %}
-            <tr>
-                <td><a href="{% url 'book_details' book.pk %}">{{ book.title }}</a></td>
-                <td>{{ book.author }}</td>
-                <td>{% if book.cover %}<img src="{{ book.cover.url }}" width="50">{% endif %}</td>
-            </tr>
 
-            {% empty %}
-            <tr>
-                <td colspan="2">No books available yet.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+</div>
 
-</body>
+<!-- Dashboard Statistics -->
 
-</html>
+<div class="row mb-4">
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted mb-2">Total Books</p>
+
+                <h2 class="fw-bold text-primary mb-0">
+                    {{ total_books }}
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted mb-2">Total Members</p>
+
+                <h2 class="fw-bold text-info mb-0">
+                    {{ total_members }}
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted mb-2">Borrowed Books</p>
+
+                <h2 class="fw-bold text-warning mb-0">
+                    {{ borrowed_books }}
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <p class="text-muted mb-2">Returned Books</p>
+
+                <h2 class="fw-bold text-success mb-0">
+                    {{ returned_books }}
+                </h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+<!-- Search Form -->
+
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-body">
+
+        <form method="get" action="{% url 'book_list' %}">
+
+            <div class="row g-2 align-items-center">
+
+                <div class="col-md">
+
+                    <input type="search" name="search" class="form-control"
+                        placeholder="Search by title, author or ISBN..." value="{{ request.GET.search|default:'' }}">
+
+                </div>
+
+                <div class="col-md-auto">
+
+                    <button type="submit" class="btn btn-primary px-4">
+                        Search
+                    </button>
+
+                    <a href="{% url 'book_list' %}" class="btn btn-outline-secondary px-4">
+                        Reset
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- Search Results -->
+
+{% if request.GET.search %}
+
+<p class="text-muted mb-3">
+
+    Showing {{ books|length }} result(s)
+    for "{{ request.GET.search }}"
+
+</p>
+
+{% endif %}
+
+<!-- Book Table -->
+
+<div class="card border-0 shadow-sm">
+
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0 fw-bold">Book Collection</h5>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Cover</th>
+                    <th>Book Title</th>
+                    <th>Author</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for book in books %}
+
+                <tr>
+                    <td>
+                        {% if book.cover %}
+
+                        <img src="{{ book.cover.url }}" class="book-cover" alt="{{ book.title }}">
+
+                        {% else %}
+
+                        <div class="cover-placeholder">
+                            {{ book.title|first|upper }}
+                        </div>
+
+                        {% endif %}
+                    </td>
+
+                    <td class="fw-bold">
+                        {{ book.title }}
+                    </td>
+
+                    <td class="text-muted">
+                        {{ book.author }}
+                    </td>
+
+                    <td>
+
+                        <a class="btn btn-outline-primary btn-sm" href="{% url 'book_details' book.pk %}">
+                            View
+                        </a>
+
+                        {% if perms.library1.change_book %}
+
+                        <a class="btn btn-outline-secondary btn-sm" href="{% url 'edit_book' book.pk %}">
+                            Edit
+                        </a>
+
+                        {% endif %}
+
+                    </td>
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-5">
+
+                        {% if request.GET.search %}
+                        No matching books found.
+                        {% else %}
+                        No books available yet.
+                        {% endif %}
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% if is_paginated %}
+
+<nav class="mt-4" aria-label="Book pagination">
+
+    <ul class="pagination justify-content-center">
+
+        {% if page_obj.has_previous %}
+
+        <li class="page-item">
+            <a class="page-link" href="?page=1&search={{ request.GET.search|default:''|urlencode }}">
+                First
+            </a>
+        </li>
+
+        <li class="page-item">
+            <a class="page-link"
+                href="?page={{ page_obj.previous_page_number }}&search={{ request.GET.search|default:''|urlencode }}">
+                Previous
+            </a>
+        </li>
+
+        {% endif %}
+
+        {% for num in paginator.page_range %}
+
+        <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+
+            <a class="page-link" href="?page={{ num }}&search={{ request.GET.search|default:''|urlencode }}">
+                {{ num }}
+            </a>
+
+        </li>
+
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+
+        <li class="page-item">
+            <a class="page-link"
+                href="?page={{ page_obj.next_page_number }}&search={{ request.GET.search|default:''|urlencode }}">
+                Next
+            </a>
+        </li>
+
+        <li class="page-item">
+            <a class="page-link"
+                href="?page={{ paginator.num_pages }}&search={{ request.GET.search|default:''|urlencode }}">
+                Last
+            </a>
+        </li>
+
+        {% endif %}
+
+    </ul>
+
+</nav>
+
+{% endif %}
+
+<p class="text-center text-muted mt-3">
+    Showing {{ page_obj.start_index }} to
+    {{ page_obj.end_index }} of
+    {{ paginator.count }} books
+</p>
+
+{% endblock %}

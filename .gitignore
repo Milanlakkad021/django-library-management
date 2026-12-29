@@ -5,6 +5,7 @@ db.sqlite3
 db.sqlite3-journal
 media/
 __pycache__/
+*.pyc
 *.py[cod]
 *.log
 .venv/
@@ -13,3 +14,10 @@ env/
 .vscode/
 .coverage
 htmlcov/
+staticfiles/
+db_backup.sqlite3
+media_backup/
+node_modules/
+dist/
+.vscode/
+.idea/

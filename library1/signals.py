@@ -6,6 +6,5 @@ from .models import Member
 
 @receiver(post_save, sender=User)
 def create_member(sender, instance, created, **kwargs):
-    print("signal fired, created =", created)
     if created:
         Member.objects.create(name=instance.username)
